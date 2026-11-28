@@ -1,5 +1,10 @@
 Grover.configure do |config|
   config.options = {
+    # Grover intercepts the first request to this placeholder URL and supplies
+    # our HTML. Use HTTPS so Chromium doesn't upgrade the HTTP URL and load
+    # the real example.com page instead of the supplied content.
+    display_url: 'https://example.com',
+
     viewport: {
       width: 1024,
       height: 680,

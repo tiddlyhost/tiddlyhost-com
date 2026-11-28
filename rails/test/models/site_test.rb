@@ -208,6 +208,16 @@ class SiteTest < ActiveSupport::TestCase
     assert_equal 1, job_wrapper.max_attempts
   end
 
+  test 'thumbnail renderer uses the supplied html rather than the placeholder page' do
+    # A valid PNG alone doesn't prove that Grover rendered our content. With
+    # an HTTP display_url, Chromium can load the real example.com page instead.
+    html = '<html><body><p>Thumbnail content sentinel</p></body></html>'
+    rendered_html = Grover.new(html, **@site.send(:grover_opts)).to_html
+
+    assert_includes rendered_html, 'Thumbnail content sentinel'
+    refute_includes rendered_html, 'Example Domain'
+  end
+
   test 'thumbnail generation' do
     @site.content_upload('foo123')
     refute @site.thumbnail.present?
