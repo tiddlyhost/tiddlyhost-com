@@ -5,6 +5,26 @@ class UserTest < ActiveSupport::TestCase
     @user = users(:bobby)
   end
 
+  test 'spam status defaults to unreviewed' do
+    assert_equal 'unreviewed', User.new.spam_status
+    assert_equal 'unreviewed', @user.spam_status
+  end
+
+  test 'spam status can be classified and reset' do
+    %w[trusted suspected confirmed unreviewed].each do |status|
+      @user.update!(spam_status: status)
+      assert_equal status, @user.reload.spam_status
+    end
+  end
+
+  test 'spam status must be a recognized value' do
+    [nil, '', 'unknown'].each do |status|
+      @user.spam_status = status
+      refute @user.valid?
+      assert @user.errors.added?(:spam_status, :inclusion, value: status)
+    end
+  end
+
   test 'user types' do
     assert_equal 'basic', @user.user_type.name
   end

@@ -27,7 +27,10 @@ class User < ApplicationRecord
 
   belongs_to :user_type
 
+  SPAM_STATUSES = %w[unreviewed trusted suspected confirmed].freeze
+
   validates_presence_of :name
+  validates :spam_status, inclusion: { in: SPAM_STATUSES }
 
   has_many :sites, dependent: :destroy
   has_many :tspot_sites, dependent: :nullify
