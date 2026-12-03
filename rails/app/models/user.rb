@@ -82,6 +82,19 @@ class User < ApplicationRecord
     self.class.with_paid_subscription_history.exists?(id: id)
   end
 
+  scope :hub_eligible, lambda {
+    where('users.created_at <= ?', Settings.hub_minimum_account_age_days.days.ago).
+      or(where(id: hub_age_exempt.select(:id)))
+  }
+
+  def hub_eligible_at
+    created_at + Settings.hub_minimum_account_age_days.days
+  end
+
+  def hub_eligible?
+    hub_eligible_at <= Time.current || hub_age_exempt?
+  end
+
   after_create :local_dev_first_user_upgrade if Rails.env.development?
 
   def username_or_name

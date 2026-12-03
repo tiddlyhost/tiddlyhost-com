@@ -1,3 +1,5 @@
+- hub_restricted = controller_name == 'sites' && !current_user.hub_eligible?
+
 .nice-radio-container.access-chooser.enable-tooltips
 
   = f.label nil do
@@ -15,7 +17,8 @@
 
     %div{ class: ('selected' if is_selected) }
       = label_tag do
-        = radio_button_tag "_access_choice", choice, is_selected, class: 'me-1', style: "margin-left: -0.3em;"
+        = radio_button_tag "_access_choice", choice, is_selected, class: 'me-1',
+          disabled: hub_restricted && choice == 'hub_listed', style: "margin-left: -0.3em;"
 
         .title
           = access_icon(choice, style: "margin-right: 0;")
@@ -41,8 +44,16 @@
             html_content: text_join("Best for showcasing interesting, well maintained sites for people to discover.",
             "Note that the name, description and tags will be searchable on the Explore page.")
           .description
-            Your site will be accessible on the internet and also be listed and searchable on the
-            = link_to('Explore page', '/explore', target: "_blank")
+            - if hub_restricted
+              Due to the recent influx of spam this option is unavailable for accounts less than
+              = pluralize(Settings.hub_minimum_account_age_days, 'day')
+              old. If you want your site to be visible on the
+              = link_to('Explore page', '/explore', target: "_blank")
+              and you are not a spam-bot please
+              = support_mail_to(link_title: 'ask for a review') + "."
+            - else
+              Your site will be accessible on the internet and also be listed and searchable on the
+              = link_to('Explore page', '/explore', target: "_blank")
 
   -#
     "_access_choice" is not a real attribute of the site record but these

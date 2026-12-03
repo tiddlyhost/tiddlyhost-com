@@ -18,12 +18,18 @@ class Site < ApplicationRecord
   scope :never_updated,         -> { where("AGE(sites.updated_at, sites.created_at) <= INTERVAL '0.5 SECOND'") }
   scope :updated_at_least_once, -> { where("AGE(sites.updated_at, sites.created_at) >  INTERVAL '0.5 SECOND'") }
 
-  scope :for_hub, -> { searchable.updated_at_least_once }
+  scope :for_hub, -> { searchable.updated_at_least_once.where(user_id: User.hub_eligible.select(:id)) }
 
   scope :templates_only, -> { where(is_private: false, allow_public_clone: true) }
 
   # For compatibility with tspot sites
   scope :not_deleted, -> { all }
+
+  validate :owner_eligible_for_hub, if: -> { is_searchable? && will_save_change_to_is_searchable? }
+
+  def hub_listed?
+    super && user&.hub_eligible?
+  end
 
   validates :name,
     presence: true,
@@ -204,6 +210,12 @@ class Site < ApplicationRecord
   end
 
   private
+
+  def owner_eligible_for_hub
+    return if user&.hub_eligible?
+
+    errors.add(:is_searchable, 'cannot be enabled until your account is eligible for Explore')
+  end
 
   def site_history_enabled?
     Settings.feature_enabled?(:site_history, user)

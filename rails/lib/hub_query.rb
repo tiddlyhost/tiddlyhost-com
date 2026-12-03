@@ -111,7 +111,7 @@ module HubQuery
   def self.most_used_tags(for_templates: false)
     # We want tags from just the sites that are visible in the hub
 
-    from_sites = Site.searchable.updated_at_least_once
+    from_sites = Site.for_hub
     from_tspot_sites = TspotSite.searchable
 
     if for_templates

@@ -7,6 +7,41 @@ class SitesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
+  test 'ineligible owners see disabled Explore option and explanation' do
+    Settings.stubs(:hub_minimum_account_age_days).returns(90)
+    @user.update!(spam_status: 'suspected')
+    get new_site_url
+    assert_response :success
+    assert_select 'input[value=hub_listed][disabled]', count: 1
+    assert_select '.access-chooser .description', text: /Due to the recent influx of spam/ do |descriptions|
+      assert_match(/less than\s+90 days\s+old/, descriptions.first.text)
+      assert_select 'a[href^="mailto:"]', text: 'ask for a review'
+    end
+
+    @user.update!(spam_status: 'trusted')
+    get new_site_url
+    assert_select 'input[value=hub_listed][disabled]', count: 0
+    assert_select '.access-chooser .description', text: /Due to the recent influx of spam/, count: 0
+    assert_select '.access-chooser .description', text: /also be listed and searchable/
+  end
+
+  test 'direct requests cannot enable searchability for ineligible owners' do
+    Settings.stubs(:hub_minimum_account_age_days).returns(90)
+    @user.update!(spam_status: 'suspected')
+    @site.update!(is_searchable: false)
+
+    patch site_url(@site), params: { site: { is_searchable: '1' } }
+    assert_response :success
+    refute @site.reload.is_searchable?
+    assert_select '.alert', text: /cannot be enabled/
+
+    assert_no_difference('Site.count') do
+      post sites_url, params: { site: { name: 'too-soon', empty_id: 1, is_searchable: '1' } }
+    end
+    assert_response :success
+    assert_select '.alert', text: /cannot be enabled/
+  end
+
   test 'should get index' do
     get sites_url
     assert_response :success

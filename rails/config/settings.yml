@@ -19,6 +19,7 @@ defaults:
   minimum_password_length: 8
   hub_tag_tab_count: 6
   hub_tag_cache_hours: 12
+  hub_minimum_account_age_days: 90
   db_host: <%= is_in_container ? "db" : "localhost" %>
   th_log_file: <%= is_in_container ? "/var/log/app/app.log" : "#{rails_root}/log/app.log" %>
   thumbs_storage_service: local1
@@ -54,6 +55,7 @@ defaults:
     :tiddlyspot: 4
 
 development:
+  hub_minimum_account_age_days: 0
   url_defaults:
     :host: tiddlyhost.local
     # By "in container" we actually mean running with
