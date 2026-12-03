@@ -19,6 +19,14 @@ module Subscriber
       join_subscriptions.where(pay_subscriptions: { status: 'active' }).select('distinct users.id')
     }
 
+    # Payment history, rather than subscription status, includes former subscribers
+    # without trusting incomplete checkouts, free trials or customer records alone.
+    scope :with_paid_subscription_history, lambda {
+      where(id: joins(:pay_charges).
+        where.not(pay_charges: { subscription_id: nil }).
+        where('pay_charges.amount > 0').select(:id))
+    }
+
     # Uncomment to help test UI for unsubcribed user
     #def subscribed?; false; end
   end

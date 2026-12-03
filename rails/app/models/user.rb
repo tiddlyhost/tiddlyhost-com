@@ -69,6 +69,19 @@ class User < ApplicationRecord
   scope :active_week,              ->        { signed_in_since(1.week.ago) }
   scope :active_month,             ->        { signed_in_since(1.month.ago) }
 
+  # Explicit spam assessments override the automatic paid-subscriber exemption.
+  scope :hub_age_exempt, lambda {
+    where(spam_status: 'trusted').or(
+      where(spam_status: 'unreviewed', id: with_paid_subscription_history.select(:id)))
+  }
+
+  def hub_age_exempt?
+    return true if spam_status == 'trusted'
+    return false unless spam_status == 'unreviewed' && persisted?
+
+    self.class.with_paid_subscription_history.exists?(id: id)
+  end
+
   after_create :local_dev_first_user_upgrade if Rails.env.development?
 
   def username_or_name
