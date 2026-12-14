@@ -27,6 +27,7 @@
       - make
       - cronie
       - nmap-ncat
+      - python3-packaging
       - python3-pip
       - tmux
       - awscli
