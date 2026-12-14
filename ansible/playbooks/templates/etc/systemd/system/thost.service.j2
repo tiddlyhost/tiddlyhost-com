@@ -1,0 +1,18 @@
+[Unit]
+Description=Tiddlyhost
+Requires=docker.service
+Wants=network-online.target
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory={{ home_dir }}
+ExecStart=/usr/bin/docker compose up --detach
+# Remove rails-static so it is recreated with fresh assets on startup.
+ExecStop=/usr/bin/docker compose down --volumes
+TimeoutStartSec=0
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

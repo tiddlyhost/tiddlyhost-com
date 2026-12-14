@@ -387,7 +387,15 @@
       src: templates/etc/init.d/{{ service_name }}.j2
       dest: /etc/init.d/{{ service_name }}
       mode: "0755"
-    register: init_script
+    tags:
+    - app
+
+  - name: Copy systemd service unit
+    ansible.builtin.template:
+      src: templates/etc/systemd/system/{{ service_name }}.service.j2
+      dest: /etc/systemd/system/{{ service_name }}.service
+      mode: "0644"
+    register: systemd_unit
     tags:
     - app
 
@@ -411,13 +419,13 @@
   - name: Run systemctl daemon-reload if required
     ansible.builtin.systemd_service:
       daemon_reload: true
-    when: init_script.changed or systemd_override.changed
+    when: systemd_unit.changed or systemd_override.changed
     tags:
     - app
 
   - name: Ensure service starts after boot
     ansible.builtin.systemd_service:
-      name: thost
+      name: "{{ service_name }}"
       enabled: true
     tags:
     - app
