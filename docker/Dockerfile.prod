@@ -6,7 +6,7 @@
 # See also docker/Dockerfile.base
 #
 # https://hub.docker.com/r/sbaird/tiddlyhost-base
-FROM docker.io/sbaird/tiddlyhost-base:latest@sha256:2244a49ed3aea3f747bf7f4741405c95945beacbdd71b41aa986bf5e1d85736f
+FROM docker.io/sbaird/tiddlyhost-base:latest@sha256:9aab74fa3bf851517906d01aff0178afe35070c4026f0f41626fc320cedef022
 
 ARG APP_USER=appuser
 ARG APP_PATH=/opt/app
